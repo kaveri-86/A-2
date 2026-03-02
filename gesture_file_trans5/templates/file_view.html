@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>📁 File Ready to View</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: Arial, text-align: center; margin-top: 30px; }
+        img, iframe, video { width: 90%; max-width: 500px; margin-top: 20px; border-radius: 8px; }
+        a { text-decoration: none; font-size: 18px; color: blue; display: block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h2>📁 File Ready to View</h2>
+    <a href="{{ url_for('download_file') }}" download>⬇️ Click to download</a>
+
+    {% if file_type == 'image' %}
+        <img src="{{ url_for('download_file') }}" alt="Image Preview">
+    {% elif file_type == 'pdf' %}
+        <iframe src="{{ url_for('download_file') }}" height="600"></iframe>
+    {% elif file_type == 'video' %}
+        <video controls>
+            <source src="{{ url_for('download_file') }}" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    {% else %}
+        <p>🗂 File: {{ file_name }}</p>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gesture Unlock</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: Arial; text-align: center; background: #000; color: #fff; margin: 0; }
+        video { width: 100%; height: auto; }
+        h1 { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>🖐 Waiting for open hand...</h1>
+    <video id="camera" autoplay playsinline></video>
+
+    <!-- MediaPipe Hands JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.min.js"></script>
+
+    <script>
+        const videoElement = document.getElementById('camera');
+
+        const hands = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+        hands.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.7,
+            minTrackingConfidence: 0.7
+        });
+
+        hands.onResults((results) => {
+            if (results.multiHandLandmarks.length > 0) {
+                const hand = results.multiHandLandmarks[0];
+
+                // Get finger tip coordinates
+                const tips = [
+                    hand[4],  // Thumb tip
+                    hand[8],  // Index tip
+                    hand[12], // Middle tip
+                    hand[16], // Ring tip
+                    hand[20]  // Pinky tip
+                ];
+
+                // Count extended fingers
+                let extendedFingers = 0;
+                for (let i = 1; i < tips.length; i++) {
+                    if (tips[i].y < hand[i * 4 - 2].y) extendedFingers++;
+                }
+
+                if (extendedFingers >= 4) {
+                    window.location.href = "/file"; // Unlock & redirect
+                }
+            }
+        });
+
+        const camera = new Camera(videoElement, {
+            onFrame: async () => {
+                await hands.send({ image: videoElement });
+            },
+            width: 640,
+            height: 480
+        });
+        camera.start();
+    </script>
+</body>
+</html>
+<head>
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+</head>
